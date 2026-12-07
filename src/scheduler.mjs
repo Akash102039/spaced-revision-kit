@@ -4,6 +4,7 @@
  * This is an educational scheduler, not a prediction of exam results.
  * @license MIT
  */
+export const MAX_DECK_SIZE = 5000;
 const DAY_MS = 86_400_000;
 function timestamp(value) {
   const date = new Date(value);
@@ -73,7 +74,7 @@ export function validateCard(card) {
 }
 /** Validate complete imported decks, including unique IDs and size cap. */
 export function validateDeck(cards) {
-  if (!Array.isArray(cards) || cards.length > 5000) throw new TypeError('Deck must be an array with no more than 5000 cards');
+  if (!Array.isArray(cards) || cards.length > MAX_DECK_SIZE) throw new TypeError(`Deck must be an array with no more than ${MAX_DECK_SIZE} cards`);
   const ids = new Set();
   for (const card of cards) {
     validateCard(card);

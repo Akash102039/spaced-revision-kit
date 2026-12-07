@@ -38,7 +38,7 @@ textarea{min-height:70px;resize:vertical} .flash{padding:30px 17px;text-align:ce
 <footer>MIT license · Built for students · 100% local data</footer>
 </main>
 <script type="module">
-import {createCard,reviewCard,dueCards,summarize,validateDeck} from './src/scheduler.mjs';
+import {createCard,reviewCard,dueCards,summarize,validateDeck,MAX_DECK_SIZE} from './src/scheduler.mjs';
 const key='spaced-revision-kit-v1';const $=id=>document.getElementById(id);let cards=[];let activeId=null;let reveal=false;
 try{const saved=localStorage.getItem(key);cards=saved?validateDeck(JSON.parse(saved)):[
 createCard({id:'example1',front:'न्यूटन का दूसरा नियम क्या है?',back:'F = ma',topic:'Physics'}),
@@ -55,6 +55,7 @@ if(!reveal){b('Show answer',()=>{reveal=true;draw()});b('Next card',()=>{activeI
 else for(const [g,label,cls] of [[0,'Forgot','danger'],[3,'Remembered','secondary'],[5,'Easy','']])b(label,()=>{cards=cards.map(c=>c.id===activeId?reviewCard(c,g):c);save();activeId=null;reveal=false;draw()},cls)
 }
 $('add').addEventListener('submit',e=>{e.preventDefault();const front=$('front').value.trim(),back=$('back').value.trim();if(!front||!back){$('formStatus').textContent='Question and answer required';return}
+if(cards.length>=MAX_DECK_SIZE){$('formStatus').textContent='Deck full: maximum '+MAX_DECK_SIZE+' cards. Export a backup before starting a new deck.';return}
 const id=globalThis.crypto?.randomUUID?.()??String(Date.now())+'-'+Math.random();cards.push(createCard({id,front,back,topic:$('topic').value}));$('front').value='';$('back').value='';activeId=id;reveal=false;save();draw();$('formStatus').textContent='Card added'});
 $('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(cards,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=node('a');link.href=url;link.download='cards.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('dataStatus').textContent='Backup download requested'});
 $('import').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{if(f.size>5000000)throw Error('File exceeds 5 MB');const incoming=validateDeck(JSON.parse(await f.text()));if(!confirm('Replace existing cards with '+incoming.length+' imported cards?'))return;cards=incoming;activeId=null;reveal=false;save();draw();$('dataStatus').textContent='Imported '+incoming.length+' cards'}catch(err){$('dataStatus').textContent='Import failed: '+err.message}finally{e.target.value=''}});
