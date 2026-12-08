@@ -10,6 +10,13 @@ function timestamp(value) {
   if (!Number.isFinite(date.getTime())) throw new TypeError('Invalid date');
   return date.toISOString();
 }
+function validateStoredTimestamp(value) {
+  if (typeof value !== 'string' || !/^(?:\d{4}|[+-]\d{6})-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/.test(value)) {
+    throw new TypeError('Invalid date: expected a UTC ISO timestamp');
+  }
+  const normalized = value.includes('.') ? value : value.replace(/Z$/, '.000Z');
+  if (timestamp(value) !== normalized) throw new TypeError('Invalid date');
+}
 function requiredText(value, name) {
   if (typeof value !== 'string' || !value.trim()) {
     throw new TypeError(`${name} must be a non-empty string`);
@@ -67,8 +74,8 @@ export function validateCard(card) {
   if (!Number.isInteger(card.intervalDays) || card.intervalDays < 0) throw new TypeError('Invalid interval');
   if (typeof card.ease !== 'number' || !Number.isFinite(card.ease) || card.ease < 1.3) throw new TypeError('Invalid ease');
   if (!Number.isInteger(card.lapses) || card.lapses < 0) throw new TypeError('Invalid lapses');
-  timestamp(card.dueAt);
-  if (card.lastReviewedAt !== null) timestamp(card.lastReviewedAt);
+  validateStoredTimestamp(card.dueAt);
+  if (card.lastReviewedAt !== null) validateStoredTimestamp(card.lastReviewedAt);
   return true;
 }
 /** Validate complete imported decks, including unique IDs and size cap. */
