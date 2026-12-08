@@ -16,27 +16,41 @@ A free, open-source, dependency-free spaced repetition scheduling library for st
 
 ## Getting started
 
-Install Node.js 20+, then run:
+### Use it in an existing Node.js project
+
+With Node.js 20 or later, install directly from this GitHub repository:
 
 ```sh
-npm test
+npm install git+https://github.com/Akash102039/spaced-revision-kit.git
 ```
 
-Use the library locally in another JavaScript module:
+This installs from GitHub, not the npm registry. To pin the version you use, append `#<commit-sha>` to the install command and commit your lockfile.
+
+Save this as `revision-example.mjs`, then run `node revision-example.mjs`:
 
 ```js
-import { createCard, reviewCard, dueCards } from './src/scheduler.mjs';
+import { createCard, reviewCard, dueCards } from 'spaced-revision-kit';
 
+const now = new Date();
 const card = createCard({
   id: 'q1',
   front: 'What is 2 + 2?',
   back: '4',
   topic: 'Mathematics'
-});
+}, now);
 
-const next = reviewCard(card, 4); // 0 = forgot, 5 = easy
-console.log(next.dueAt);
-console.log(dueCards([next]));
+console.log(dueCards([card], now).length); // 1: a new card is due now
+const reviewed = reviewCard(card, 4, now); // 0 = forgot, 5 = easy
+console.log(dueCards([reviewed], now).length); // 0: review was scheduled
+console.log('Next review:', reviewed.dueAt);
+```
+
+### Run the tests from a checkout
+
+```sh
+git clone https://github.com/Akash102039/spaced-revision-kit.git
+cd spaced-revision-kit
+npm test
 ```
 
 The review function does not mutate its inputs. All due dates are ISO 8601 UTC timestamps. Successful repetitions use 1 day, then 6 days, then gradually longer intervals using the card's ease factor; failed recall resets repetitions and records a lapse. This is an educational scheduling heuristic, not a prediction of exam outcomes.
